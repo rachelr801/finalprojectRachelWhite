@@ -15,7 +15,7 @@ load_dotenv()
 db = SQLAlchemy()
 
 def create_app():
-    app = flask(__name__)
+    app = Flask(__name__)
 
     app.config.from_object(Config)
 
