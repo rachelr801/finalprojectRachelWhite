@@ -4,8 +4,8 @@
 
 import os
 
-from flask import flask
-from flask_sqlalchemy import SQLalchemy
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
 
 from config import Config
@@ -15,7 +15,7 @@ load_dotenv()
 db = SQLAlchemy()
 
 def create_app():
-    app = Flask(__name__)
+    app = flask(__name__)
 
     app.config.from_object(Config)
 
