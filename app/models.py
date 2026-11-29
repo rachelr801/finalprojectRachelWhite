@@ -80,7 +80,7 @@ class PantryItem(db.Model):
 
     date_added = db.Column(
         db.Date,
-        default=date.Today
+        default=date.today
     )
 
     user_id = db.Column(
