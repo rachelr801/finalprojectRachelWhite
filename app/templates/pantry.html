@@ -1,0 +1,174 @@
+<!DOCTYPE.html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device.width, initial-scale=1.0">
+
+    <title>My Pantry | Pantry to Recipe</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f2;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        h1 {
+            color: #2d6a4f;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .item {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        }
+
+        .item h2 {
+            margin-top: 0;
+        }
+
+        .expired {
+            border-left: 6px solid #dc3545;
+        }
+
+        .expiring {
+            border-left: 6px solid #fd7e14;
+        }
+
+        .fresh {
+            border-left: 6px solid #198754
+        }
+
+        .unknown {
+            border-left: 6px solid #6c757d;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .expired-text {
+            color: #dc3545;
+        }
+
+        .expiring-text {
+            color: #fd7e14;
+        }
+
+        .fresh-text {
+            color: #198754;
+        }
+
+        .unknown-text {
+            color: #6c757d;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body> 
+
+<div class=""container">
+    <h1>My Pantry</h1>
+
+    <p>Keep track of what you have and use food before it expires.</p>
+
+    {% if items %}
+
+        {% for item in items %}
+
+            {% if item.expiration_date %}
+
+                {% set days_left = (item.expiration_date - today).days %}
+
+                {% if days_left < 0 %}
+                    {% set item_class = "expired" %}
+                    {% set status_class = "expired-text" %}
+                    {% set status = "Expired" %}
+
+                {% elif days_left <= 3 %}
+                    {% set item_class = "expiring" %}
+                    {% set status_class = "expiring-text" %}
+                    {% set status = "Expiring soon!" %}
+
+                {% else %}
+                    {% set item_class = "fresh" %}
+                    {% set status_class = "fresh-text" %}
+                    {% set status = "Fresh" %}
+                {% endif %}
+            
+            {% else %}
+                {% set item_class = "unknown" %}
+                {% set status_class = "unknown-text" %}
+                {% set status = "No expiration date" %}
+            {% endif %}
+        
+            <div class="item {{ item_class }}">
+
+                <h2>{{ item.name }}</h2>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    {{ item.quantity }} {{ item.unit }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ item.location|capitalize }}
+                </p>
+
+                <p>
+                    <strong>Expiration:</strong>
+                
+                    {% if item.expiration_date %}
+                        {{ item.expiration_date.strftime("%B %d, %Y") }}
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </p>
+
+                <p class="status {{ status_class }}">
+                    {{ status }}
+
+                    {% if item.expiration_date and days_left >= 0 %}
+                        ({{ days_left }} day(s) left)
+                    {% elif item.expiration_date and days_left < 0 %}
+                        (Expired {{ days_left|abs }} day(s) ago)
+                    {% endif %}
+                </p>
+
+                {% if item.notes %}
+                    <p><strong>Notes:</strong> {{ item.notes }}</p>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h2>Your pantry is empty!</h2>
+            <p>Add some food items to get started.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
