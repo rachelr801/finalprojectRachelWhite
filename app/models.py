@@ -2,13 +2,14 @@
 # Rachel White
 # Final Project
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
+from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from app import db
+from app.extensions import db
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     username = db.Column(
@@ -16,7 +17,7 @@ class User(db.Model):
         unique=True,
         nullable=False
     )
-
+    
     email = db.Column(
         db.String(120),
         unique=True,
@@ -49,7 +50,11 @@ class User(db.Model):
             password
         )
 
+    def __repr__(self):
+        return f"<User {self.username}>"
+
 class PantryItem(db.Model):
+    """A food item stored in a user's pantry or fridge"""
     id = db.Column(db.Integer, primary_key=True)
 
     ingredient = db.Column(
@@ -179,4 +184,31 @@ class SavedRecipe(db.Model):
     recipe = db.relationship(
         "Recipe",
         backref="saved_by_users"
+    )
+
+class ApiToken(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    token_hash = db.Column(
+        db.String(256),
+        unique=True,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    revoked = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
     )

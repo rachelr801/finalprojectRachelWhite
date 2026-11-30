@@ -5,14 +5,10 @@
 import os
 
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from dotenv import load_dotenv
-
 from config import Config
-
-load_dotenv()
-
-db = SQLAlchemy()
+from app.extensions import db, login_manager, migrate
+from app.routes import main
+from app.models import User
 
 def create_app():
     app = Flask(__name__)
@@ -22,15 +18,18 @@ def create_app():
     #make sure instace directory existws
     os.makedirs(app.instance_path, exist_ok=True)
 
-    #initialize SQLAlchemy
+    #initialize extensions
     db.init_app(app)
+    login_manager.init_app(app)
+    migrate.init_app(app, db)
 
-    #import models so SQLAlchemy knows about them
-    from app import models
-
-    #register routes
-    from app.routes import main
+    #register blueprints
     app.register_blueprint(main)
+
+    # Load a user by their ID
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
 
     #create database tables
     with app.app_context():
