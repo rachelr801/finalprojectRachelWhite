@@ -4,30 +4,37 @@
 
 import math
 
-from dateTime import date, timedelta
+from datetime import date, timedelta
 
 from flask import (
-    Blueprint, 
-    render_template, 
-    request, 
-    redirect, 
-    url_for, 
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
     flash
 )
+
 from flask_login import current_user
 
 from app.extensions import db
-from app.models import PantryItem, User
+from app.models import PantryItem, User, Recipe
+from app.recipe_service import search_pantry_recipes
+from app.recommendations import get_recipe_recommendations
+
+
 
 pantry = Blueprint("pantry", __name__, url_prefix="/pantry")
 
-def get_current_pantry_user():
-    """Get the logged in user or temporary test user"""
 
-    if current_user.is_authenicated:
+def get_current_pantry_user():
+    """Get the logged in user or temporary test user."""
+
+    if current_user.is_authenticated:
         return current_user
 
     return User.query.filter_by(username="testuser").first()
+
 
 def get_pantry_item(item_id, user_id):
     """Find an item belonging to the specified user."""
@@ -37,6 +44,7 @@ def get_pantry_item(item_id, user_id):
         user_id=user_id
     ).first_or_404()
 
+
 def validate_pantry_form():
     """Validate and return pantry form data."""
 
@@ -45,7 +53,7 @@ def validate_pantry_form():
     unit = request.form.get("unit", "").strip()
     location = request.form.get("location", "").strip()
     category = request.form.get("category", "").strip()
-    expiration_text = request.get("expiration_date", "").strip()
+    expiration_text = request.form.get("expiration_date", "").strip()
     notes = request.form.get("notes", "").strip()
 
     if not name or not quantity_text or not location:
@@ -84,11 +92,12 @@ def validate_pantry_form():
         "notes": notes or None
     }
 
+
 @pantry.route("/")
 def index():
-    """Display the current user's pantry items"""
+    """Display the current user's pantry items."""
 
-    user = get_current_pantry_user
+    user = get_current_pantry_user()
 
     if user is None:
         return "No test user found. Run test_database.py first."
@@ -112,6 +121,7 @@ def index():
         today=today,
         soon=soon
     )
+
 
 @pantry.route("/add", methods=["GET", "POST"])
 def add_item():
@@ -144,8 +154,9 @@ def add_item():
 
     return render_template("add_item.html")
 
+
 @pantry.route("/edit/<int:item_id>", methods=["GET", "POST"])
-def edit_item():
+def edit_item(item_id):
     """Edit an existing pantry item."""
 
     user = get_current_pantry_user()
@@ -157,14 +168,14 @@ def edit_item():
 
     if request.method == "POST":
         try:
-            item_data = validate_pantry_item()
+            item_data = validate_pantry_form()
 
             for field, value in item_data.items():
                 setattr(item, field, value)
 
             db.session.commit()
 
-            flash(f"{item.name} ws updated!", "success")
+            flash(f"{item.name} was updated!", "success")
             return redirect(url_for("pantry.index"))
 
         except ValueError as error:
@@ -172,8 +183,10 @@ def edit_item():
             flash(str(error), "error")
             return redirect(url_for("pantry.edit_item", item_id=item.id))
 
-        return render_template("add_item.html", item=item, editing=True)
+    return render_template("add_item.html", item=item, editing=True)
 
+
+@pantry.route("/delete/<int:item_id>", methods=["POST"])
 def delete_item(item_id):
     """Delete an existing pantry item."""
 
@@ -184,9 +197,41 @@ def delete_item(item_id):
 
     item = get_pantry_item(item_id, user.id)
 
+    item_name = item.name
+
     db.session.delete(item)
     db.session.commit()
 
-    flash(f"{item.name} was deleted from your pantry.", "success")
+    flash(f"{item_name} was deleted from your pantry.", "success")
 
     return redirect(url_for("pantry.index"))
+
+
+@pantry.route("/recommendations")
+def recommendations():
+    """Display recipes recommended from the user's pantry."""
+
+    user = get_current_pantry_user()
+
+    if user is None:
+        return "User not found. Please create a test user first.", 404
+
+    search_pantry_recipes(user.id)
+
+    recipe_recommendations = get_recipe_recommendations(user.id)
+
+    return render_template(
+        "recommendations.html",
+        recommendations=recipe_recommendations
+    )
+
+@pantry.route("/recipe/<meal_id>")
+def recipe_detail(meal_id):
+    """Display details for a cached recipe."""
+
+    recipe = Recipe.query.filter_by(meal_id=meal_id).first_or_404()
+
+    return render_template(
+        "recipe_detail.html",
+        recipe=recipe
+    )

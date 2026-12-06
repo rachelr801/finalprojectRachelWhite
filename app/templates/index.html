@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,11 +8,27 @@
 <body>
     <h1>Pantry to Recipe</h1>
 
-    <p>Welcome to Pantry to Recipe1</p>
+    <p>Welcome to Pantry to Recipe!</p>
 
     <p>
         Find recipes using ingredients you already have
         before they expire.
     </p>
+
+    <h2>Get Started</h2>
+
+    <ul>
+        <li>
+            <a href="{{ url_for('pantry.index') }}">View My Pantry</a>
+        </li>
+        <li>
+            <a href="{{ url_for('pantry.add_item') }}">Add Pantry Item</a>
+        </li>
+        <li>
+            <a href="{{ url_for('pantry.recommendations') }}">
+                Find Recipe Recommendations
+            </a>
+        </li>
+    </ul>
 </body>
 </html>
