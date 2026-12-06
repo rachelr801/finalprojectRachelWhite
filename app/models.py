@@ -2,213 +2,113 @@
 # Rachel White
 # Final Project
 
-from datetime import date, datetime, timezone
+import json
+
+from datetime import date, datetime
 
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.extensions import db
 
+
 class User(UserMixin, db.Model):
+    """A registered user of Pantry to Recipe."""
+
     id = db.Column(db.Integer, primary_key=True)
 
-    username = db.Column(
-        db.String(80),
-        unique=True,
-        nullable=False
-    )
-    
-    email = db.Column(
-        db.String(120),
-        unique=True,
-        nullable=False
-    )
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
 
-    password_hash = db.Column(
-        db.String(256),
-        nullable=False
-    )
+    password_hash = db.Column(db.String(256), nullable=False)
 
+    # One user can own many pantry items
     pantry_items = db.relationship(
         "PantryItem",
-        backref="user",
-        cascade="all, delete-orphan"
-    )
-
-    saved_recipes = db.relationship(
-        "SavedRecipe",
-        backref="user",
+        backref="owner",
+        lazy=True,
         cascade="all, delete-orphan"
     )
 
     def set_password(self, password):
+        """Hash and store a password."""
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
-        return check_password_hash(
-            self.password_hash,
-            password
-        )
+        """Verify a password against its stored hash."""
+        return check_password_hash(self.password_hash, password)
 
     def __repr__(self):
         return f"<User {self.username}>"
 
+
 class PantryItem(db.Model):
-    """A food item stored in a user's pantry or fridge"""
+    """A food item stored in a user's pantry or fridge."""
+
     id = db.Column(db.Integer, primary_key=True)
 
-    ingredient = db.Column(
-        db.String(100),
-        nullable=False
-    )
+    name = db.Column(db.String(100), nullable=False)
+    quantity = db.Column(db.Float, default=1.0, nullable=False)
+    unit = db.Column(db.String(30), default="item")
 
-    quantity = db.Column(
-        db.Float,
-        nullable=True
-    )
+    location = db.Column(db.String(20), default="pantry", nullable=False)
 
-    unit = db.Column(
-        db.String(30),
-        nullable=True
-    )
+    category = db.Column(db.String(50))
 
-    location = db.Column(
-        db.String(30),
-        nullable=False,
-        default="Pantry"
-    )
+    date_added = db.Column(db.Date, default=date.today, nullable=False)
+    expiration_date = db.Column(db.Date)
 
-    expiration_date = db.Column(
-        db.Date,
-        nullable=True
-    )
+    notes = db.Column(db.Text)
 
-    date_added = db.Column(
-        db.Date,
-        default=date.today
-    )
-
+    # Connect each food item to the user who owns it
     user_id = db.Column(
         db.Integer,
         db.ForeignKey("user.id"),
         nullable=False
     )
 
-    def days_until_expiration(self):
-        if self.expiration_date is None:
-            return None
+    def __repr__(self):
+        return f"<PantryItem {self.name}>"
 
-        return (self.expiration_date - date.today()).days
 
-    def is_expiring_soon(self):
-        days = self.days_until_expiration()
-
-        return days is not None and 0 <= days <= 3
 
 class Recipe(db.Model):
+    """A recipe retrieved from TheMealDB and cached locally."""
+
     id = db.Column(db.Integer, primary_key=True)
 
-    #The ID assigned by TheMealDB
-    mealdb_id = db.Column(
-        db.String(20),
-        unique=True,
-        nullable=False
-    )
+    # TheMealDB's unique recipe ID
+    meal_id = db.Column(db.String(20), unique=True, nullable=False)
 
-    name = db.Column(
-        db.String(200),
-        nullable=False
-    )
+    name = db.Column(db.String(150), nullable=False)
 
-    category = db.Column(
-        db.String(100),
-        nullable=True
-    )
+    category = db.Column(db.String(100))
+    cuisine = db.Column(db.String(100))
 
-    instructions = db.Column(
-        db.Text,
-        nullable=True
-    )
+    image_url = db.Column(db.String(500))
 
-    image_url = db.Column(
-        db.String(500),
-        nullable=True
-    )
+    instructions = db.Column(db.Text)
 
-    #Cache the API's ingredient and measurement information
-    ingredients_json = db.Column(
-        db.Text,
-        nullable=True
-    )
+    # Store recipe ingredients and measurements as JSON
+    ingredients_json = db.Column(db.Text)
 
-    last_update = db.Column(
+    date_cached = db.Column(
         db.DateTime,
-        default=datetime.utcnow
-    )
-
-class SavedRecipe(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
+        default=datetime.utcnow,
         nullable=False
     )
 
-    recipe_id = db.Column(
-        db.Integer, 
-        db.ForeignKey("recipe.id"),
-        nullable=False
-    )
+    @property
+    def ingredients(self):
+        """Convert stored JSON ingredient data into a Python list."""
 
-    cooked = db.Column(
-        db.Boolean,
-        default=False
-    )
+        if not self.ingredients_json:
+            return []
 
-    rating = db.Column(
-        db.Integer,
-        nullable=True
-    )
+        try:
+            return json.loads(self.ingredients_json)
+        except (json.JSONDecodeError, TypeError):
+            return []
 
-    notes = db.Column(
-        db.Text,
-        nullable=True
-    )
-
-    date_cooked = db.Column(
-        db.Date,
-        nullable=True
-    )
-
-    recipe = db.relationship(
-        "Recipe",
-        backref="saved_by_users"
-    )
-
-class ApiToken(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-
-    user_id = db.Column(
-        db.Integer,
-        db.ForeignKey("user.id"),
-        nullable=False
-    )
-
-    token_hash = db.Column(
-        db.String(256),
-        unique=True,
-        nullable=False
-    )
-
-    created_at = db.Column(
-        db.DateTime,
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False
-    )
-
-    revoked = db.Column(
-        db.Boolean,
-        default=False,
-        nullable=False
-    )
+    def __repr__(self):
+        return f"<Recipe {self.name}>"

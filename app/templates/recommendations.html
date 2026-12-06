@@ -1,0 +1,115 @@
+ 
+<!-- INF601 - Advanced Programming in Python -->
+<!-- Rachel White -->
+<!-- Final Project -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Recommendations - Pantry to Recipe</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #f7f7f7;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .recipe-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .recipe-card img {
+            max-width: 250px;
+            width: 100%;
+            border-radius: 6px;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #287a45;
+        }
+
+        .matched {
+            color: #555;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a class="back-link" href="{{ url_for('pantry.index') }}">
+        &larr; Back to Pantry
+    </a>
+
+    <h1>Recipe Recommendations</h1>
+
+    <p>
+        These recipes are ranked based on how well they use
+        ingredients in your pantry, especially items expiring soon.
+    </p>
+
+    {% if recommendations %}
+
+        {% for recommendation in recommendations %}
+
+            {% set recipe = recommendation.recipe %}
+
+            <div class="recipe-card">
+
+                <h2>{{ recipe.name }}</h2>
+
+                {% if recipe.image_url %}
+                    <img
+                        src="{{ recipe.image_url }}"
+                        alt="{{ recipe.name }}"
+                    >
+                {% endif %}
+
+                <p>
+                    <strong>Cuisine:</strong>
+                    {{ recipe.cuisine or "Not specified" }}
+                </p>
+
+                <p class="score">
+                    Recommendation Score:
+                    {{ recommendation.score }}
+                </p>
+
+                <p class="matched">
+                    <strong>Pantry ingredients used:</strong>
+                    {{ recommendation.matched_ingredients | join(", ") }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>
+            No matching recipes found. Try adding more ingredients
+            to your pantry.
+        </p>
+
+    {% endif %}
+
+</body>
+</html>

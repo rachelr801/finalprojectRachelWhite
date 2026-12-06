@@ -16,3 +16,7 @@ class Config:
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    #TheMealDB API Settings
+    THEMEALDB_API_KEY = os.getenv("THEMEALDB_API_KEY", "1")
+    THEMEALDB_BASE_URL = "https://www.themealdb.com/api/json/v1"
