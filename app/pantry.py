@@ -15,26 +15,22 @@ from flask import (
     flash
 )
 
-from flask_login import current_user
+from flask_login import current_user, login_required
 
 from app.extensions import db
 from app.models import PantryItem, User, Recipe
 from app.recipe_service import search_pantry_recipes
 from app.recommendations import get_recipe_recommendations
 
-
-
 pantry = Blueprint("pantry", __name__, url_prefix="/pantry")
 
-
 def get_current_pantry_user():
-    """Get the logged in user or temporary test user."""
+    """Return the currently logged-in user."""
 
     if current_user.is_authenticated:
         return current_user
 
-    return User.query.filter_by(username="testuser").first()
-
+    return None
 
 def get_pantry_item(item_id, user_id):
     """Find an item belonging to the specified user."""
@@ -94,13 +90,11 @@ def validate_pantry_form():
 
 
 @pantry.route("/")
+@login_required
 def index():
     """Display the current user's pantry items."""
 
     user = get_current_pantry_user()
-
-    if user is None:
-        return "No test user found. Run test_database.py first."
 
     items = (
         PantryItem.query
@@ -124,13 +118,11 @@ def index():
 
 
 @pantry.route("/add", methods=["GET", "POST"])
+@login_required
 def add_item():
     """Display the add item form and save new pantry items."""
 
     user = get_current_pantry_user()
-
-    if user is None:
-        return "No test user found. Run test_database.py first."
 
     if request.method == "POST":
         try:
@@ -156,13 +148,11 @@ def add_item():
 
 
 @pantry.route("/edit/<int:item_id>", methods=["GET", "POST"])
+@login_required
 def edit_item(item_id):
     """Edit an existing pantry item."""
 
     user = get_current_pantry_user()
-
-    if user is None:
-        return "No test user found. Run test_database.py first."
 
     item = get_pantry_item(item_id, user.id)
 
@@ -187,13 +177,11 @@ def edit_item(item_id):
 
 
 @pantry.route("/delete/<int:item_id>", methods=["POST"])
+@login_required
 def delete_item(item_id):
     """Delete an existing pantry item."""
 
     user = get_current_pantry_user()
-
-    if user is None:
-        return "No test user found. Run test_database.py first."
 
     item = get_pantry_item(item_id, user.id)
 
@@ -208,13 +196,11 @@ def delete_item(item_id):
 
 
 @pantry.route("/recommendations")
+@login_required
 def recommendations():
     """Display recipes recommended from the user's pantry."""
 
     user = get_current_pantry_user()
-
-    if user is None:
-        return "User not found. Please create a test user first.", 404
 
     search_pantry_recipes(user.id)
 
@@ -226,6 +212,7 @@ def recommendations():
     )
 
 @pantry.route("/recipe/<meal_id>")
+@login_required
 def recipe_detail(meal_id):
     """Display details for a cached recipe."""
 

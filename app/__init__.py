@@ -10,6 +10,7 @@ from app.extensions import db, login_manager, migrate
 from app.routes import main
 from app.models import User
 from app.pantry import pantry
+from app.auth import auth
 
 def create_app():
     app = Flask(__name__)
@@ -27,6 +28,7 @@ def create_app():
     #register blueprints
     app.register_blueprint(main)
     app.register_blueprint(pantry)
+    app.register_blueprint(auth)
 
     # Load a user by their ID
     @login_manager.user_loader

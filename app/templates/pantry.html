@@ -77,6 +77,32 @@
             padding: 25px;
             border-radius: 10px;
         }
+
+        .item-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
     </style>
 </head>
 
@@ -182,6 +208,27 @@
                 {% if item.notes %}
                     <p><strong>Notes:</strong> {{ item.notes }}</p>
                 {% endif %}
+
+            <div class="item-actions">
+
+                <a 
+                    href="{{ url_for('pantry.edit_item', item_id=item.id) }}"
+                    class="btn edit-btn"
+                >
+                    Edit
+                </a>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('pantry.delete_item', item_id=item.id) }}"
+                    onsubmit="return confirm('Are you sure you want to delete this item?');"
+                >
+                    <button type="submit" class="btn delete-btn">
+                        Delete
+                    </button>
+                </form>
+
+            </div>
 
             </div>
 
