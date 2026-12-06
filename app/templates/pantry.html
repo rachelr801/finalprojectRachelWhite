@@ -1,8 +1,8 @@
-<!DOCTYPE.html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device.width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>My Pantry | Pantry to Recipe</title>
 
@@ -82,10 +82,25 @@
 
 <body> 
 
-<div class=""container">
+<div class="container">
     <h1>My Pantry</h1>
 
     <p>Keep track of what you have and use food before it expires.</p>
+
+    <p>
+        <a href="{{ url_for('pantry-add_item') }}"
+            style="
+                display: inline-block;
+                background-color: #2d6a4f;
+                color: white;
+                padding: 12px 18px;
+                border-radius: 6px;
+                text-decoration: none;
+            ">
+            + Add Food Item    
+        </a>
+    </p>
+</div>
 
     {% with messages =  get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
