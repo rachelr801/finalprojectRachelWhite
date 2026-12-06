@@ -87,6 +87,19 @@
 
     <p>Keep track of what you have and use food before it expires.</p>
 
+    {% with messages =  get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p style="
+                padding: 12px;
+                border-radius: 6px;
+                background-color: {%if category == 'success' %}#d1e7dd{% else %}#f8d7da{% endif %};
+                color: {% if category == 'success' %} #0f5132{% else %}#842029{% endif %};
+            ">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endwith %}
+
     {% if items %}
 
         {% for item in items %}

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Food | Pantry to Recipe</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f2;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container{
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #2d6a4f;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px 20px;
+            background-color: #2d6a4f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #1b4332;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2d6a4f;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Add Food to Your Pantry</h1>
+
+    <p>Enter the details of the food item you want to track.</p>
+
+    <form method="POST" action="{{ url_for('pantry.add_item') }}">
+
+        <label for="name">
+            Food Name <span class="required">*</span>
+        </label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            maxlength="100"
+            placeholder="Example: Milk"
+            required
+        >
+
+        <label for="quantity">
+            Quantity <span class="required">*</span>
+        </label>
+        <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="0.01"
+            step="any"
+            placeholder="Example: 1"
+            required
+        >
+
+        <label for="unit">Unit</label>
+        <input
+            type="text"
+            id="unit"
+            name="unit"
+            maxlength="30"
+            placeholder="Example: gallon, bag, count"
+        >
+
+        <label for="location">
+            Location <span class="required">*</span>
+        </label>
+        <select id="location" name="location" required>
+            <option value="">Select a location</option>
+            <option value="pantry">Pantry</option>
+            <option value="fridge">Fridge</option>
+            <option value="freezer">Freezer</option>
+        </select>
+        
+        <label for="category">Category</label>
+        <select id="category" name="category">
+            <option value="">Select a category</option>
+            <option value="Dairy">Dairy</option>
+            <option value="Meat">Meat</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Grains">Grains</option>
+            <option value="Canned Goods">Canned Goods</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="expiration_date">Expiration Date</label>
+        <input
+            type="date"
+            id="expiration_date"
+            name="expiration_date"
+        >
+        
+        <label for="notes">Notes</label>
+        <textarea
+            id="notes"
+            name="notes"
+            rows="4"
+            placeholder="Optional notes about this food item"
+        ></textarea>
+
+        <button type="submit">Add to Pantry</button>
+
+    </form>
+
+    <a class="back-link" href="{{ url_for('pantry.index')}}">
+        Back to My Pantry
+    </a>
+
+</div>
+
+</body>
+</html>
