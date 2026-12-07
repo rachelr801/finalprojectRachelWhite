@@ -1,3 +1,7 @@
+# INF601 - Advanced Programming in Python
+# Rachel White
+# Final Project
+
 from datetime import date, timedelta
 
 from app.models import PantryItem, Recipe

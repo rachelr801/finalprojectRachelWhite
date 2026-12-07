@@ -11,7 +11,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.extensions import db
 
-
 class User(UserMixin, db.Model):
     """A registered user of Pantry to Recipe."""
 
@@ -21,6 +20,7 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
 
     password_hash = db.Column(db.String(256), nullable=False)
+    api_token = db.Column(db.String(64), unique=True, nullable=True)
 
     # One user can own many pantry items
     pantry_items = db.relationship(
@@ -45,6 +45,14 @@ class User(UserMixin, db.Model):
     def check_password(self, password):
         """Verify a password against its stored hash."""
         return check_password_hash(self.password_hash, password)
+
+    def generate_api_token(self):
+        """Generate a secure API token for this user."""
+
+        import secrets
+
+        self.api_token = secrets.token_hex(32)
+        return self.api_token
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -172,4 +180,3 @@ class SavedRecipe(db.Model):
 
     def __repr__(self):
         return f"<SavedRecipe user={self.user_id} recipe={self.recipe_id}>"
-

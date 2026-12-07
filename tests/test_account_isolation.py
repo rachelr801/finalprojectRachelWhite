@@ -1,3 +1,6 @@
+# INF601 - Advanced Programming in Python
+# Rachel White
+# Final Project
 
 from app.extensions import db
 from app.models import User, PantryItem

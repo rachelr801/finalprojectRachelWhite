@@ -11,6 +11,7 @@ from app.routes import main
 from app.models import User
 from app.pantry import pantry
 from app.auth import auth
+from app.api.routes import api
 
 def create_app():
     app = Flask(__name__)
@@ -29,6 +30,7 @@ def create_app():
     app.register_blueprint(main)
     app.register_blueprint(pantry)
     app.register_blueprint(auth)
+    app.register_blueprint(api)
 
     # Load a user by their ID
     @login_manager.user_loader
