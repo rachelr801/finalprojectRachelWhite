@@ -4,7 +4,7 @@
 
 import json
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -100,7 +100,7 @@ class Recipe(db.Model):
 
     date_cached = db.Column(
         db.DateTime,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
 
@@ -139,7 +139,7 @@ class SavedRecipe(db.Model):
 
     date_saved = db.Column(
         db.DateTime,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
 

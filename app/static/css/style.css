@@ -1,0 +1,795 @@
+
+/* General page styling */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f7f0;
+    color: #333;
+}
+
+/* Header and navigation */
+header {
+    background-color: #2f6845;
+    color: white;
+    padding: 25px 8%;
+}
+
+header h1 {
+    margin: 0 0 10px;
+}
+
+header p {
+    margin: 5px 0 15px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    margin-right: 12px;
+    font-weight: bold;
+}
+
+header a:hover {
+    text-decoration: underline;
+}
+
+/* Main content */
+main {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 0 25px;
+}
+
+main h2 {
+    color: #2f6845;
+}
+
+main p {
+    line-height: 1.7;
+}
+
+/* Navigation links */
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    margin: 15px 0;
+}
+
+li a {
+    display: inline-block;
+    background-color: #4b8b60;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+li a:hover {
+    background-color: #2f6845;
+}
+
+
+/* ==============================
+   Pantry Dashboard
+============================== */
+
+.container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 25px;
+}
+
+.container h1 {
+    color: #2f6845;
+}
+
+/* Expiration summary cards */
+
+.summary-container {
+    display: flex;
+    gap: 20px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.summary-card {
+    flex: 1;
+    min-width: 150px;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.summary-card p {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.expired-card {
+    border-left: 6px solid #c0392b;
+}
+
+.expiring-card {
+    border-left: 6px solid #e67e22;
+}
+
+.fresh-card {
+    border-left: 6px solid #2f6845;
+}
+
+/* Pantry filters */
+
+.filter-container,
+.search-container {
+    margin: 25px 0;
+}
+
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.filter-btn {
+    padding: 10px 18px;
+    background-color: white;
+    color: #2f6845;
+    border: 2px solid #2f6845;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background-color: #2f6845;
+    color: white;
+}
+
+/* Search */
+
+.search-container form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-container input[type="text"] {
+    padding: 11px;
+    width: 280px;
+    max-width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.search-btn {
+    padding: 11px 18px;
+    background-color: #2f6845;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.search-btn:hover {
+    background-color: #245237;
+}
+
+.clear-search {
+    color: #c0392b;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Pantry item cards */
+
+.item {
+    background-color: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.item h2 {
+    margin-top: 0;
+}
+
+.expired {
+    border-left: 6px solid #dc3545;
+}
+
+.expiring {
+    border-left: 6px solid #fd7e14;
+}
+
+.fresh {
+    border-left: 6px solid #198754;
+}
+
+.unknown {
+    border-left: 6px solid #6c757d;
+}
+
+.status {
+    font-weight: bold;
+}
+
+.expired-text {
+    color: #dc3545;
+}
+
+.expiring-text {
+    color: #fd7e14;
+}
+
+.fresh-text {
+    color: #198754;
+}
+
+.unknown-text {
+    color: #6c757d;
+}
+
+/* Item actions */
+
+.item-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 9px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.edit-btn {
+    background-color: #0d6efd;
+    color: white;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Empty pantry and messages */
+
+.empty {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.flash-message {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.flash-message.success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.flash-message.error {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+
+/* ==============================
+   Add/Edit Pantry Item Form
+============================== */
+
+.container form {
+    margin-top: 25px;
+}
+
+.container label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #2f6845;
+}
+
+.container input,
+.container select,
+.container textarea {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    background-color: white;
+}
+
+.container input:focus,
+.container select:focus,
+.container textarea:focus {
+    outline: none;
+    border-color: #2f6845;
+    box-shadow: 0 0 4px rgba(47, 104, 69, 0.3);
+}
+
+.container textarea {
+    resize: vertical;
+}
+
+.container button {
+    margin-top: 25px;
+    padding: 12px 20px;
+    background-color: #2f6845;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.container button:hover {
+    background-color: #245237;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #2f6845;
+    font-weight: bold;
+}
+
+.required {
+    color: #dc3545;
+}
+
+/* Form container */
+
+body:has(.container form) {
+    padding: 30px;
+}
+
+.container:has(form) {
+    max-width: 650px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ==============================
+   Recipe Recommendations
+============================== */
+
+.recipe-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    border-left: 6px solid #2f6845;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.recipe-card h2 {
+    margin-top: 0;
+}
+
+.recipe-card h2 a {
+    color: #2f6845;
+    text-decoration: none;
+}
+
+.recipe-card h2 a:hover {
+    text-decoration: underline;
+}
+
+.recipe-card img {
+    display: block;
+    max-width: 250px;
+    width: 100%;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.score {
+    display: inline-block;
+    font-weight: bold;
+    color: #2f6845;
+    background-color: #e2f0e5;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.matched {
+    color: #555;
+    line-height: 1.6;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #2f6845;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+
+/* ==============================
+   Recipe Detail Page
+============================== */
+
+.recipe-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.recipe-card h1,
+.recipe-card h2 {
+    color: #2f6845;
+}
+
+.recipe-card h2 {
+    margin-top: 30px;
+}
+
+.recipe-image {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.recipe-card ul {
+    list-style: disc;
+    padding-left: 25px;
+}
+
+.recipe-card li {
+    margin: 10px 0;
+}
+
+.instructions {
+    white-space: pre-line;
+    line-height: 1.7;
+}
+
+.recipe-card a {
+    color: #2f6845;
+}
+
+.save-btn {
+    background-color: #2f6845;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.save-btn:hover {
+    background-color: #245237;
+}
+
+.flash-message {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.flash-message.success {
+    background-color: #d8f3dc;
+    color: #1b4332;
+}
+
+.flash-message.info {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.flash-message.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* ==============================
+   Saved Recipes Page
+============================== */
+
+.recipe-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    border-left: 6px solid #2f6845;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.recipe-card h2 {
+    color: #2f6845;
+    margin-top: 0;
+}
+
+.recipe-card h2 a {
+    color: #2f6845;
+    text-decoration: none;
+}
+
+.recipe-card h2 a:hover {
+    text-decoration: underline;
+}
+
+.recipe-image {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.recipe-card form {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.recipe-card button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.remove-btn {
+    background-color: #c0392b;
+    color: white;
+}
+
+.remove-btn:hover {
+    background-color: #922b21;
+}
+
+.cooked-btn {
+    background-color: #2f6845;
+    color: white;
+}
+
+.cooked-btn:hover {
+    background-color: #245237;
+}
+
+.rating-btn {
+    background-color: #457b9d;
+    color: white;
+}
+
+.rating-btn:hover {
+    background-color: #1d5d7a;
+}
+
+.rating-form select {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.notes-form textarea {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.empty-message {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.cooked-status {
+    color: #2f6845;
+    font-weight: bold;
+}
+
+.rating-display {
+    color: #b7791f;
+    font-weight: bold;
+}
+
+.recipe-card .flash-message {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.recipe-card .flash-message.success {
+    background-color: #d8f3dc;
+    color: #1b4332;
+}
+
+.recipe-card .flash-message.info {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.recipe-card .flash-message.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* ==============================
+   Login Page
+============================== */
+
+body:has(form input[name="email"]) {
+    padding: 30px;
+}
+
+body:has(form input[name="email"]) h1,
+body:has(form input[name="email"]) h2 {
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #2f6845;
+}
+
+body:has(form input[name="email"]) form {
+    max-width: 450px;
+    margin: 25px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+body:has(form input[name="email"]) label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #2f6845;
+}
+
+body:has(form input[name="email"]) input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+body:has(form input[name="email"]) button {
+    width: 100%;
+    padding: 12px;
+    background-color: #2f6845;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+body:has(form input[name="email"]) button:hover {
+    background-color: #245237;
+}
+
+body:has(form input[name="email"]) > p {
+    max-width: 450px;
+    margin: 15px auto;
+}
+
+body:has(form input[name="email"]) a {
+    color: #2f6845;
+    font-weight: bold;
+}
+
+body:has(form input[name="email"]) form + p {
+    margin-top: 20px;
+}
+
+
+/* ==============================
+   Registration Page
+============================== */
+
+.container:has(form input[name="confirm_password"]) {
+    max-width: 450px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.container:has(form input[name="confirm_password"]) h1 {
+    color: #2f6845;
+}
+
+.container:has(form input[name="confirm_password"]) label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #2f6845;
+}
+
+.container:has(form input[name="confirm_password"]) input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.container:has(form input[name="confirm_password"]) button {
+    margin-top: 20px;
+    padding: 12px;
+    width: 100%;
+    background: #2f6845;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.container:has(form input[name="confirm_password"]) button:hover {
+    background: #245237;
+}
+
+.container:has(form input[name="confirm_password"]) .message {
+    padding: 10px;
+    background: #f8d7da;
+    color: #842029;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.container:has(form input[name="confirm_password"]) a {
+    color: #2f6845;
+    font-weight: bold;
+}

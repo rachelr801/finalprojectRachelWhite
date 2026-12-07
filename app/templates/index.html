@@ -3,32 +3,57 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Pantry to Recipe</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
-    <h1>Pantry to Recipe</h1>
+    <header>
+        <h1>Pantry to Recipe</h1>
+        <p>Make the most of the food you already have!</p>
 
-    <p>Welcome to Pantry to Recipe!</p>
+        {% if current_user.is_authenticated %}
+            <p>Welcome, {{ current_user.username }}!</p>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            |
+            <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+    </header>
 
-    <p>
-        Find recipes using ingredients you already have
-        before they expire.
-    </p>
+    <main>
+        <h2>Reduce Food Waste, One Recipe at a Time</h2>
 
-    <h2>Get Started</h2>
+        <p>
+            Keep track of your pantry, fridge, and freezer items.
+            Get reminders about food approaching its expiration date
+            and discover recipes that help you use those ingredients.
+        </p>
 
-    <ul>
-        <li>
-            <a href="{{ url_for('pantry.index') }}">View My Pantry</a>
-        </li>
-        <li>
-            <a href="{{ url_for('pantry.add_item') }}">Add Pantry Item</a>
-        </li>
-        <li>
-            <a href="{{ url_for('pantry.recommendations') }}">
-                Find Recipe Recommendations
-            </a>
-        </li>
-    </ul>
+        <h2>Get Started</h2>
+
+        <ul>
+            <li>
+                <a href="{{ url_for('pantry.index') }}">View My Pantry</a>
+            </li>
+            <li>
+                <a href="{{ url_for('pantry.add_item') }}">Add Pantry Item</a>
+            </li>
+            <li>
+                <a href="{{ url_for('pantry.recommendations') }}">
+                    Find Recipe Recommendations
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('pantry.saved_recipes') }}">
+                    View Saved Recipes
+                </a>
+            </li>
+        </ul>
+    </main>
 </body>
 </html>

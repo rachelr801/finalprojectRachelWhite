@@ -4,7 +4,7 @@
 # Final Project
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.extensions import db
 from app.models import PantryItem, Recipe
@@ -43,7 +43,7 @@ def save_recipe(meal):
         image_url=meal.get("strMealThumb"),
         instructions=meal.get("strInstructions"),
         ingredients_json=json.dumps(extract_ingredients(meal)),
-        date_cached=datetime.utcnow()
+        date_cached=datetime.now(timezone.utc)
     )
 
     db.session.add(recipe)

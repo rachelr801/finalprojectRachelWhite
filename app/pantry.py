@@ -4,7 +4,7 @@
 
 import math
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from flask import (
     Blueprint,
@@ -88,33 +88,82 @@ def validate_pantry_form():
     }
 
 
+
 @pantry.route("/")
 @login_required
 def index():
-    """Display the current user's pantry items."""
-
+    """Display pantry items with expiration summary, filtering, and search."""
     user = get_current_pantry_user()
 
-    items = (
-        PantryItem.query
-        .filter_by(user_id=user.id)
-        .order_by(
-            PantryItem.expiration_date.is_(None),
-            PantryItem.expiration_date.asc()
-        )
-        .all()
-    )
-
     today = date.today()
-    soon = today + timedelta(days=3)
+    three_days_from_now = today + timedelta(days=3)
+
+    # Get the selected filter and search term.
+    selected_filter = request.args.get("filter", "all")
+    search_query = request.args.get("search", "").strip()
+
+    # Retrieve this user's pantry items.
+    all_items = PantryItem.query.filter_by(
+        user_id=user.id
+    ).order_by(PantryItem.expiration_date.asc()).all()
+
+    # Calculate expiration counts using all pantry items.
+    expired_count = 0
+    expiring_soon_count = 0
+    fresh_count = 0
+
+    for item in all_items:
+        if item.expiration_date:
+            if item.expiration_date < today:
+                expired_count += 1
+            elif item.expiration_date <= three_days_from_now:
+                expiring_soon_count += 1
+            else:
+                fresh_count += 1
+        else:
+            fresh_count += 1
+
+    # Start with all pantry items before applying filters.
+    items = all_items
+
+    # Apply the expiration filter.
+    if selected_filter == "expired":
+        items = [
+            item for item in items
+            if item.expiration_date and item.expiration_date < today
+        ]
+
+    elif selected_filter == "expiring":
+        items = [
+            item for item in items
+            if item.expiration_date
+            and today <= item.expiration_date <= three_days_from_now
+        ]
+
+    elif selected_filter == "fresh":
+        items = [
+            item for item in items
+            if not item.expiration_date
+            or item.expiration_date > three_days_from_now
+        ]
+
+    # Apply the name search.
+    if search_query:
+        items = [
+            item for item in items
+            if search_query.lower() in item.name.lower()
+        ]
 
     return render_template(
         "pantry.html",
         items=items,
         today=today,
-        soon=soon
+        expired_count=expired_count,
+        expiring_soon_count=expiring_soon_count,
+        fresh_count=fresh_count,
+        selected_filter=selected_filter,
+        search_query=search_query
     )
-
 
 @pantry.route("/add", methods=["GET", "POST"])
 @login_required
@@ -173,7 +222,6 @@ def edit_item(item_id):
             return redirect(url_for("pantry.edit_item", item_id=item.id))
 
     return render_template("add_item.html", item=item, editing=True)
-
 
 @pantry.route("/delete/<int:item_id>", methods=["POST"])
 @login_required
@@ -308,7 +356,7 @@ def mark_recipe_cooked(saved_id):
         flash("This recipe is already marked as cooked.", "info")
     else:
         saved_recipe.cooked = True
-        saved_recipe.date_cooked = datetime.utcnow()
+        saved_recipe.date_cooked = datetime.now(timezone.utc)
 
         db.session.commit()
 

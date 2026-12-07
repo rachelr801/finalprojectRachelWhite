@@ -5,142 +5,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>My Pantry | Pantry to Recipe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f7f2;
-            margin: 0;
-            padding: 30px;
-            color: #333;
-        }
-
-        h1 {
-            color: #2d6a4f;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: auto;
-        }
-
-        .item {
-            background-color: white;
-            padding: 20px;
-            margin-bottom: 15px;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
-        }
-
-        .item h2 {
-            margin-top: 0;
-        }
-
-        .expired {
-            border-left: 6px solid #dc3545;
-        }
-
-        .expiring {
-            border-left: 6px solid #fd7e14;
-        }
-
-        .fresh {
-            border-left: 6px solid #198754
-        }
-
-        .unknown {
-            border-left: 6px solid #6c757d;
-        }
-
-        .status {
-            font-weight: bold;
-        }
-
-        .expired-text {
-            color: #dc3545;
-        }
-
-        .expiring-text {
-            color: #fd7e14;
-        }
-
-        .fresh-text {
-            color: #198754;
-        }
-
-        .unknown-text {
-            color: #6c757d;
-        }
-
-        .empty {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
-
-        .item-actions {
-            margin-top: 15px;
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 9px 15px;
-            border-radius: 5px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .edit-btn {
-            background-color: #0d6efd;
-            color: white;
-        }
-
-        .delete-btn {
-            background-color: #dc3545;
-            color: white;
-        }
-    </style>
 </head>
 
-<body> 
+<body>
 
 <div class="container">
+
     <h1>My Pantry</h1>
 
     <p>Keep track of what you have and use food before it expires.</p>
 
+    <!-- Pantry expiration summary -->
+    <div class="summary-container">
+
+        <div class="summary-card expired-card">
+            <h3>Expired</h3>
+            <p>{{ expired_count }}</p>
+        </div>
+
+        <div class="summary-card expiring-card">
+            <h3>Expiring Soon</h3>
+            <p>{{ expiring_soon_count }}</p>
+        </div>
+
+        <div class="summary-card fresh-card">
+            <h3>Fresh</h3>
+            <p>{{ fresh_count }}</p>
+        </div>
+
+    </div>
+
+    <!-- Pantry filters -->
+    <div class="filter-container">
+
+        <h3>Filter Pantry Items</h3>
+
+        <div class="filter-buttons">
+
+            <a href="{{ url_for('pantry.index', filter='all', search=search_query) }}"
+               class="filter-btn {% if selected_filter == 'all' %}active{% endif %}">
+                All Items
+            </a>
+
+            <a href="{{ url_for('pantry.index', filter='expired', search=search_query) }}"
+               class="filter-btn {% if selected_filter == 'expired' %}active{% endif %}">
+                Expired
+            </a>
+
+            <a href="{{ url_for('pantry.index', filter='expiring', search=search_query) }}"
+               class="filter-btn {% if selected_filter == 'expiring' %}active{% endif %}">
+                Expiring Soon
+            </a>
+
+            <a href="{{ url_for('pantry.index', filter='fresh', search=search_query) }}"
+               class="filter-btn {% if selected_filter == 'fresh' %}active{% endif %}">
+                Fresh
+            </a>
+
+            <a href="{{ url_for('pantry.recommendations') }}">
+                Find Recipe Recommendations
+            </a>
+
+            <a href="{{ url_for('pantry.saved_recipes') }}">
+                View Saved Recipes
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Pantry search -->
+    <div class="search-container">
+
+        <form method="GET" action="{{ url_for('pantry.index') }}">
+
+            <input
+                type="hidden"
+                name="filter"
+                value="{{ selected_filter }}"
+            >
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search pantry items..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            {% if search_query %}
+                <a
+                    href="{{ url_for('pantry.index', filter=selected_filter) }}"
+                    class="clear-search"
+                >
+                    Clear Search
+                </a>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+    <!-- Add food item button -->
     <p>
         <a href="{{ url_for('pantry.add_item') }}"
-            style="
+           style="
                 display: inline-block;
                 background-color: #2d6a4f;
                 color: white;
                 padding: 12px 18px;
                 border-radius: 6px;
                 text-decoration: none;
-            ">
-            + Add Food Item    
+           ">
+            + Add Food Item
         </a>
     </p>
-</div>
 
-    {% with messages =  get_flashed_messages(with_categories=true) %}
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
-            <p style="
-                padding: 12px;
-                border-radius: 6px;
-                background-color: {%if category == 'success' %}#d1e7dd{% else %}#f8d7da{% endif %};
-                color: {% if category == 'success' %} #0f5132{% else %}#842029{% endif %};
-            ">
+            <p class="flash-message {{ category }}">
                 {{ message }}
             </p>
         {% endfor %}
     {% endwith %}
 
+    <!-- Pantry item list -->
     {% if items %}
 
         {% for item in items %}
@@ -164,13 +159,13 @@
                     {% set status_class = "fresh-text" %}
                     {% set status = "Fresh" %}
                 {% endif %}
-            
+
             {% else %}
                 {% set item_class = "unknown" %}
                 {% set status_class = "unknown-text" %}
                 {% set status = "No expiration date" %}
             {% endif %}
-        
+
             <div class="item {{ item_class }}">
 
                 <h2>{{ item.name }}</h2>
@@ -187,7 +182,7 @@
 
                 <p>
                     <strong>Expiration:</strong>
-                
+
                     {% if item.expiration_date %}
                         {{ item.expiration_date.strftime("%B %d, %Y") }}
                     {% else %}
@@ -206,29 +201,32 @@
                 </p>
 
                 {% if item.notes %}
-                    <p><strong>Notes:</strong> {{ item.notes }}</p>
+                    <p>
+                        <strong>Notes:</strong> {{ item.notes }}
+                    </p>
                 {% endif %}
 
-            <div class="item-actions">
+                <!-- Edit and Delete buttons -->
+                <div class="item-actions">
 
-                <a 
-                    href="{{ url_for('pantry.edit_item', item_id=item.id) }}"
-                    class="btn edit-btn"
-                >
-                    Edit
-                </a>
+                    <a
+                        href="{{ url_for('pantry.edit_item', item_id=item.id) }}"
+                        class="btn edit-btn"
+                    >
+                        Edit
+                    </a>
 
-                <form
-                    method="POST"
-                    action="{{ url_for('pantry.delete_item', item_id=item.id) }}"
-                    onsubmit="return confirm('Are you sure you want to delete this item?');"
-                >
-                    <button type="submit" class="btn delete-btn">
-                        Delete
-                    </button>
-                </form>
+                    <form
+                        method="POST"
+                        action="{{ url_for('pantry.delete_item', item_id=item.id) }}"
+                        onsubmit="return confirm('Are you sure you want to delete this item?');"
+                    >
+                        <button type="submit" class="btn delete-btn">
+                            Delete
+                        </button>
+                    </form>
 
-            </div>
+                </div>
 
             </div>
 
@@ -237,8 +235,20 @@
     {% else %}
 
         <div class="empty">
-            <h2>Your pantry is empty!</h2>
-            <p>Add some food items to get started.</p>
+
+            {% if search_query %}
+                <h2>No matching pantry items found.</h2>
+                <p>Try another search term or clear your search.</p>
+
+            {% elif selected_filter != 'all' %}
+                <h2>No items found in this category.</h2>
+                <p>Try another filter to see more pantry items.</p>
+
+            {% else %}
+                <h2>Your pantry is empty!</h2>
+                <p>Add some food items to get started.</p>
+            {% endif %}
+
         </div>
 
     {% endif %}
