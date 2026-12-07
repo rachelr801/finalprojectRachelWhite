@@ -13,6 +13,12 @@
 
 <div class="container">
 
+    <p>
+        <a href="{{ url_for('main.home') }}">&larr; Home</a>
+        &middot;
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </p>
+
     <h1>My Pantry</h1>
 
     <p>Keep track of what you have and use food before it expires.</p>

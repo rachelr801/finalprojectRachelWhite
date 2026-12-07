@@ -18,11 +18,15 @@ HEADERS = {
     "Authorization": f"Bearer {API_TOKEN}"
 }
 
+# search_recipes can chain several TheMealDB lookups on the server side,
+# which can take longer than httpx's 5-second default.
+TIMEOUT = 30.0
+
 @mcp.tool()
 async def get_pantry_items():
     """Get all pantry items for the authenticated user."""
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         response = await client.get(
             f"{API_URL}/api/v1/pantry",
             headers=HEADERS
@@ -36,7 +40,7 @@ async def get_pantry_items():
 async def get_expiring_items():
     """Get pantry items that are approaching their expiration dates."""
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         response = await client.get(
             f"{API_URL}/api/v1/expiring",
             headers=HEADERS
@@ -50,7 +54,7 @@ async def get_expiring_items():
 async def search_recipes():
     """Find recipes based on the user's pantry ingredients."""
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         response = await client.get(
             f"{API_URL}/api/v1/recipes/search",
             headers=HEADERS
@@ -64,7 +68,7 @@ async def search_recipes():
 async def get_recipe_details(meal_id: str):
     """Get detailed information about a recipe."""
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         response = await client.get(
             f"{API_URL}/api/v1/recipes/{meal_id}",
             headers=HEADERS
@@ -78,7 +82,7 @@ async def get_recipe_details(meal_id: str):
 async def get_saved_recipes():
     """Get the user's saved recipes."""
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         response = await client.get(
             f"{API_URL}/api/v1/saved-recipes",
             headers=HEADERS
@@ -92,7 +96,7 @@ async def get_saved_recipes():
 async def mark_recipe_cooked(saved_recipe_id: int):
     """Mark a saved recipe as cooked."""
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         response = await client.post(
             f"{API_URL}/api/v1/saved-recipes/{saved_recipe_id}/cooked",
             headers=HEADERS
@@ -124,7 +128,7 @@ async def add_pantry_item(
         "notes": notes
     }
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         response = await client.post(
             f"{API_URL}/api/v1/pantry",
             headers=HEADERS,
