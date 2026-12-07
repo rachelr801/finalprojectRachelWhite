@@ -96,7 +96,6 @@ r_white4@mail.fhsu.edu
 
 * 0.1
     * Initial release: accounts, pantry CRUD, expiration tracking, TheMealDB recipe recommendations, saved/rated/cooked recipes, token-authenticated REST API, and MCP server
-    * See [commit history](https://github.com/rachelr801/finalprojectRachelWhite/commits/main)
 
 ## License
 
@@ -106,11 +105,9 @@ No license has been specified for this project.
 
 * [TheMealDB](https://www.themealdb.com/api.php) — free recipe API used for recipe search and details
 * [FastMCP](https://gofastmcp.com) — framework used to build the MCP server
-* [awesome-readme](https://github.com/matiassingers/awesome-readme)
 
 ## AI Usage
-
-Claude (Claude Code) was used throughout this project as a coding assistant. It helped:
+I wrote the code myself, Claude (Claude Code) was used throughout this project as a coding assistant. It helped:
 
 * Diagnose and fix bugs (import/typo errors, mismatches between model fields and the templates/routes using them, a broken API token bootstrap endpoint, an MCP tool timeout, and a serious bug where the test suite was dropping tables in the real database instead of an isolated in-memory one)
 * Scaffold and build the token-authenticated REST API (`app/api/routes.py`) and the FastMCP server (`mcp_server/server.py`) that exposes it as tools
@@ -118,4 +115,4 @@ Claude (Claude Code) was used throughout this project as a coding assistant. It 
 * Write and format this README
 
 All AI-assisted changes were reviewed, tested, and run by me before being committed.
-* [PurpleBooth](https://gist.github.com/PurpleBooth/109311bb0361f32d87a2)
+
