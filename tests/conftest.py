@@ -19,9 +19,7 @@ class TestConfig:
 @pytest.fixture
 def app():
     """Create a Flask application for testing."""
-    app = create_app()
-
-    app.config.from_object(TestConfig)
+    app = create_app(TestConfig)
 
     with app.app_context():
         db.drop_all()
