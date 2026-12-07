@@ -1,10 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Add Food | Pantry to Recipe</title>
+    <title>
+        {% if editing %}
+            Edit Food Item | Pantry to Recipe
+        {% else %}
+            Add Food Item | Pantry to Recipe
+        {% endif %}
+    </title>
 
     <style>
         body {
@@ -15,7 +22,7 @@
             color: #333;
         }
 
-        .container{
+        .container {
             max-width: 650px;
             margin: auto;
             background: white;
@@ -72,33 +79,76 @@
         .required {
             color: #dc3545;
         }
+
+        .flash-message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #842029;
+        }
     </style>
 </head>
 
 <body>
 
 <div class="container">
-    <h1>Add Food to Your Pantry</h1>
 
-    <p>Enter the details of the food item you want to track.</p>
+    <h1>
+        {% if editing %}
+            Edit Food Item
+        {% else %}
+            Add Food to Your Pantry
+        {% endif %}
+    </h1>
 
-    <form method="POST" action="{{ url_for('pantry.add_item') }}">
+    <p>
+        {% if editing %}
+            Update the details of this food item.
+        {% else %}
+            Enter the details of the food item you want to track.
+        {% endif %}
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="flash-message {{ category }}">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endwith %}
+
+    <form
+        method="POST"
+        action="{% if editing %}{{ url_for('pantry.edit_item', item_id=item.id) }}{% else %}{{ url_for('pantry.add_item') }}{% endif %}"
+    >
 
         <label for="name">
             Food Name <span class="required">*</span>
         </label>
+
         <input
             type="text"
             id="name"
             name="name"
             maxlength="100"
             placeholder="Example: Milk"
+            value="{{ item.name if item else '' }}"
             required
         >
 
         <label for="quantity">
             Quantity <span class="required">*</span>
         </label>
+
         <input
             type="number"
             id="quantity"
@@ -106,60 +156,114 @@
             min="0.01"
             step="any"
             placeholder="Example: 1"
+            value="{{ item.quantity if item else '' }}"
             required
         >
 
         <label for="unit">Unit</label>
+
         <input
             type="text"
             id="unit"
             name="unit"
             maxlength="30"
             placeholder="Example: gallon, bag, count"
+            value="{{ item.unit if item and item.unit else '' }}"
         >
 
         <label for="location">
             Location <span class="required">*</span>
         </label>
+
         <select id="location" name="location" required>
             <option value="">Select a location</option>
-            <option value="pantry">Pantry</option>
-            <option value="fridge">Fridge</option>
-            <option value="freezer">Freezer</option>
+
+            <option value="pantry"
+                {% if item and item.location == 'pantry' %}selected{% endif %}>
+                Pantry
+            </option>
+
+            <option value="fridge"
+                {% if item and item.location == 'fridge' %}selected{% endif %}>
+                Fridge
+            </option>
+
+            <option value="freezer"
+                {% if item and item.location == 'freezer' %}selected{% endif %}>
+                Freezer
+            </option>
         </select>
-        
+
         <label for="category">Category</label>
+
         <select id="category" name="category">
             <option value="">Select a category</option>
-            <option value="Dairy">Dairy</option>
-            <option value="Meat">Meat</option>
-            <option value="Vegetables">Vegetables</option>
-            <option value="Fruits">Fruits</option>
-            <option value="Grains">Grains</option>
-            <option value="Canned Goods">Canned Goods</option>
-            <option value="Other">Other</option>
+
+            <option value="Dairy"
+                {% if item and item.category == 'Dairy' %}selected{% endif %}>
+                Dairy
+            </option>
+
+            <option value="Meat"
+                {% if item and item.category == 'Meat' %}selected{% endif %}>
+                Meat
+            </option>
+
+            <option value="Vegetables"
+                {% if item and item.category == 'Vegetables' %}selected{% endif %}>
+                Vegetables
+            </option>
+
+            <option value="Fruits"
+                {% if item and item.category == 'Fruits' %}selected{% endif %}>
+                Fruits
+            </option>
+
+            <option value="Grains"
+                {% if item and item.category == 'Grains' %}selected{% endif %}>
+                Grains
+            </option>
+
+            <option value="Canned Goods"
+                {% if item and item.category == 'Canned Goods' %}selected{% endif %}>
+                Canned Goods
+            </option>
+
+            <option value="Other"
+                {% if item and item.category == 'Other' %}selected{% endif %}>
+                Other
+            </option>
         </select>
 
         <label for="expiration_date">Expiration Date</label>
+
         <input
             type="date"
             id="expiration_date"
             name="expiration_date"
+            value="{{ item.expiration_date.isoformat() if item and item.expiration_date else '' }}"
         >
-        
+
         <label for="notes">Notes</label>
+
         <textarea
             id="notes"
             name="notes"
             rows="4"
             placeholder="Optional notes about this food item"
-        ></textarea>
+        >{{ item.notes if item and item.notes else '' }}</textarea>
 
-        <button type="submit">Add to Pantry</button>
+        <button type="submit">
+            {% if editing %}
+                Save Changes
+            {% else %}
+                Add to Pantry
+            {% endif %}
+        </button>
 
     </form>
 
-    <a class="back-link" href="{{ url_for('pantry.index')}}">
+    <a class="back-link" href="{{ url_for('pantry.index') }}">
         Back to My Pantry
     </a>
 

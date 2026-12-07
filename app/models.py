@@ -30,6 +30,14 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan"
     )
 
+    # One user can save many recipes
+    saved_recipes = db.relationship(
+        "SavedRecipe",
+        backref="user",
+        lazy=True,
+        cascade="all, delete-orphan"
+    )
+
     def set_password(self, password):
         """Hash and store a password."""
         self.password_hash = generate_password_hash(password)
@@ -69,8 +77,6 @@ class PantryItem(db.Model):
 
     def __repr__(self):
         return f"<PantryItem {self.name}>"
-
-
 
 class Recipe(db.Model):
     """A recipe retrieved from TheMealDB and cached locally."""
@@ -112,3 +118,58 @@ class Recipe(db.Model):
 
     def __repr__(self):
         return f"<Recipe {self.name}>"
+
+
+class SavedRecipe(db.Model):
+    """A recipe saved by a user."""
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False
+    )
+
+    recipe_id = db.Column(
+        db.Integer,
+        db.ForeignKey("recipe.id"),
+        nullable=False
+    )
+
+    date_saved = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    cooked = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
+    )
+
+    date_cooked = db.Column(db.DateTime)
+
+    rating = db.Column(db.Integer)
+
+    notes = db.Column(db.Text)
+
+    # Connect the saved recipe to the cached recipe
+    recipe = db.relationship(
+        "Recipe",
+        backref=db.backref("saved_by_users", lazy=True)
+    )
+
+    # Prevent the same user from saving a recipe twice
+    __table_args__ = (
+        db.UniqueConstraint(
+            "user_id",
+            "recipe_id",
+            name="unique_saved_recipe"
+        ),
+    )
+
+    def __repr__(self):
+        return f"<SavedRecipe user={self.user_id} recipe={self.recipe_id}>"
+

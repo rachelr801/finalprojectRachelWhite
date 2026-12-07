@@ -18,7 +18,7 @@ from flask import (
 from flask_login import current_user, login_required
 
 from app.extensions import db
-from app.models import PantryItem, User, Recipe
+from app.models import PantryItem, User, Recipe, SavedRecipe
 from app.recipe_service import search_pantry_recipes
 from app.recommendations import get_recipe_recommendations
 
@@ -39,7 +39,6 @@ def get_pantry_item(item_id, user_id):
         id=item_id,
         user_id=user_id
     ).first_or_404()
-
 
 def validate_pantry_form():
     """Validate and return pantry form data."""
@@ -221,4 +220,53 @@ def recipe_detail(meal_id):
     return render_template(
         "recipe_detail.html",
         recipe=recipe
+    )
+
+@pantry.route("/recipe/<meal_id>/save", methods=["POST"])
+@login_required
+def save_recipe(meal_id):
+    """Save a recipe to the current user's saved recipes."""
+
+    user = get_current_pantry_user()
+
+    recipe = Recipe.query.filter_by(meal_id=meal_id).first_or_404()
+
+    # Check whether the user has already saved this recipe
+    existing_save = SavedRecipe.query.filter_by(
+        user_id=user.id,
+        recipe_id=recipe.id
+    ).first()
+
+    if existing_save:
+        flash("You have already saved this recipe.", "info")
+    else:
+        saved_recipe = SavedRecipe(
+            user_id=user.id,
+            recipe_id=recipe.id
+        )
+
+        db.session.add(saved_recipe)
+        db.session.commit()
+
+        flash(f"{recipe.name} was saved!", "success")
+
+    return redirect(url_for("pantry.recipe_detail", meal_id=meal_id))
+
+@pantry.route("/saved")
+@login_required
+def saved_recipes():
+    """Display recipes saved by the current user."""
+
+    user = get_current_pantry_user()
+
+    saved_recipes = (
+        SavedRecipe.query
+        .filter_by(user_id=user.id)
+        .order_by(SavedRecipe.date_saved.desc())
+        .all()
+    )
+
+    return render_template(
+        "saved_recipes.html",
+        saved_recipes=saved_recipes
     )

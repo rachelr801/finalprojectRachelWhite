@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Saved Recipes | Pantry to Recipe</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f2;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2d6a4f;
+        }
+
+        .recipe-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .recipe-card h2 {
+            color: #2d6a4f;
+        }
+
+        .recipe-image {
+            width: 100%;
+            max-width: 250px;
+            border-radius: 8px;
+        }
+
+        a {
+            color: #2d6a4f;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <p>
+        <a href="{{ url_for('pantry.index') }}">
+            &larr; Back to Pantry
+        </a>
+    </p>
+
+    <h1>My Saved Recipes</h1>
+
+    {% if saved_recipes %}
+
+        {% for saved in saved_recipes %}
+
+            <div class="recipe-card">
+
+                <h2>
+                    <a href="{{ url_for('pantry.recipe_detail', meal_id=saved.recipe.meal_id) }}">
+                        {{ saved.recipe.name }}
+                    </a>
+                </h2>
+
+                {% if saved.recipe.image_url %}
+                    <img
+                        src="{{ saved.recipe.image_url }}"
+                        alt="{{ saved.recipe.name }}"
+                        class="recipe-image"
+                    >
+                {% endif %}
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ saved.recipe.category or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Date Saved:</strong>
+                    {{ saved.date_saved.strftime("%B %d, %Y") }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            <p>You haven't saved any recipes yet.</p>
+            <p>
+                Visit your
+                <a href="{{ url_for('pantry.recommendations') }}">
+                    recipe recommendations
+                </a>
+                to find recipes to save!
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+</body>
+</html>
