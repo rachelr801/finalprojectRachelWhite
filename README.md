@@ -1,133 +1,68 @@
+### INF601 - Advanced Programming in Python
+### Rachel White
+### Final Project
+
+
 # Pantry to Recipe
 
-INF601 - Advanced Programming in Python — Final Project
-Rachel White
+Track what's in your pantry, watch expiration dates, and find recipes that use up what you already have.
 
-A Flask web app for tracking pantry and fridge items, watching expiration
-dates, and finding recipes (via [TheMealDB](https://www.themealdb.com/api.php))
-that use up the ingredients you already have before they expire.
+## Description
 
-## Features
+Pantry to Recipe is a Flask web app for reducing food waste. Users register for an account and log in to track pantry, fridge, and freezer items with quantity, unit, category, and expiration date. The app flags items as expired, expiring soon (within 3 days), or fresh, and lets users filter and search their pantry. It searches [TheMealDB](https://www.themealdb.com/api.php) for recipes that use the ingredients already in a user's pantry, ranks them by how well they match (favoring ingredients that are about to expire), and lets users save recipes, mark them cooked, rate them, and leave personal notes. The same pantry/recipe actions are also exposed as a token-authenticated REST API and as tools on a FastMCP server, so an MCP client such as Claude Desktop can manage a user's pantry and recipes directly.
 
-- **Accounts** — register, log in, and log out (Flask-Login, hashed passwords).
-- **Pantry tracking** — add, edit, and delete pantry/fridge/freezer items with
-  quantity, unit, category, and expiration date.
-- **Expiration awareness** — items are grouped as expired, expiring soon
-  (within 3 days), or fresh, with filtering and search on the pantry page.
-- **Recipe recommendations** — searches TheMealDB for recipes matching your
-  pantry ingredients and ranks them by how many (and how soon-expiring)
-  ingredients they use.
-- **Saved recipes** — save a recipe, mark it cooked, rate it, and leave notes.
-- **REST API + MCP server** — a token-authenticated JSON API exposes the same
-  pantry/recipe actions as tools for an MCP client (e.g. Claude Desktop). See
-  [MCP Server](#mcp-server) below.
+## Getting Started
 
-## Tech Stack
+### Dependencies
 
-- **Backend:** Flask, Flask-SQLAlchemy, Flask-Login, Flask-Migrate
-- **Database:** SQLite
-- **External API:** TheMealDB
-- **Agentic layer:** [FastMCP](https://gofastmcp.com) + httpx
-- **Testing:** pytest
-
-## Project Structure
-
+* Windows 10/11 (developed and tested on Windows; PowerShell commands below)
+* Python 3.11+
+* All Python packages are listed in `requirements.txt` (Flask, Flask-SQLAlchemy, Flask-Login, Flask-Migrate, requests, fastmcp, httpx, python-dotenv, pytest, and their dependencies)
+* No API key is required — the app uses TheMealDB's public test key by default
+* Install with:
 ```
-app/
-  __init__.py       # application factory
-  extensions.py     # db, login_manager, migrate
-  models.py         # User, PantryItem, Recipe, SavedRecipe
-  routes.py         # "main" blueprint (home page)
-  auth.py           # "auth" blueprint (register/login/logout)
-  pantry.py         # "pantry" blueprint (pantry CRUD, recommendations, saved recipes)
-  api/routes.py     # "api" blueprint (token-authenticated JSON API, /api/v1/*)
-  meal_api.py        # TheMealDB HTTP client
-  recipe_service.py  # searches + caches recipes for a user's pantry
-  recommendations.py # scores cached recipes against pantry items
-  templates/          # Jinja templates
-  static/css/         # stylesheet
-mcp_server/
-  server.py          # FastMCP server exposing the API as tools
-migrations/          # Flask-Migrate/Alembic migrations
-tests/               # pytest suite
-config.py            # app configuration
-run.py               # dev server entry point
+pip install -r requirements.txt
 ```
 
-## Setup
+### Installing
 
-1. Create and activate a virtual environment:
+* Clone or download this repository to your computer
+* No files need to be modified to run the app with default settings
+* (Optional) create a `.env` file in the project root to override settings such as `SECRET_KEY`, `DATABASE_URL`, or `THEMEALDB_API_KEY` — none are required for local use
+* The SQLite database (`instance/pantry.db`) is created automatically the first time the app runs
 
-   ```powershell
-   python -m venv venv
-   venv\Scripts\activate
-   ```
+### Executing program
 
-2. Install dependencies:
-
-   ```powershell
-   pip install -r requirements.txt
-   ```
-
-3. (Optional) Create a `.env` file in the project root for configuration
-   overrides. None are required to run the app locally — `config.py` falls
-   back to sane defaults (a local SQLite file and TheMealDB's public test
-   key). You only need a `.env` file for the MCP server; see
-   [MCP Server](#mcp-server).
-
-4. Run the app:
-
-   ```powershell
-   python run.py
-   ```
-
-   This creates `instance/pantry.db` automatically on first run and serves
-   the app at `http://127.0.0.1:5000`.
-
-   Database migrations (for schema changes going forward) are managed with
-   Flask-Migrate:
-
-   ```powershell
-   flask db upgrade
-   ```
-
-## Running Tests
-
-```powershell
+* Create and activate a virtual environment, then install dependencies:
+```
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+* Run the app:
+```
+python run.py
+```
+* Open a browser to `http://127.0.0.1:5000`
+* Register an account, log in, and start adding pantry items
+* Run the automated test suite:
+```
 pytest
 ```
 
-This runs the suite in `tests/` (unit tests for recommendations, account
-isolation between users, and the full Flask app's routes).
+#### Using the MCP server
 
-## MCP Server
-
-The `mcp_server/server.py` FastMCP server exposes pantry/recipe actions as
-tools (`get_pantry_items`, `add_pantry_item`, `get_expiring_items`,
-`search_recipes`, `get_recipe_details`, `get_saved_recipes`,
-`mark_recipe_cooked`) backed by the token-authenticated REST API at
-`/api/v1/*` in `app/api/routes.py`.
-
-**1. Get an API token.** With the Flask app running, register/log in through
-the browser, then generate a token for your account:
-
-```powershell
+* With the app running, log in through the browser, then generate an API token for your account:
+```
 python test_token.py
 ```
-
-This logs in (via the session) and prints a token from `POST /api/v1/token`.
-
-**2. Configure the MCP server.** Create a `.env` file in the project root:
-
+* Add the token to a `.env` file in the project root:
 ```
 PANTRY_API_URL=http://127.0.0.1:5000
-PANTRY_API_TOKEN=<token from step 1>
+PANTRY_API_TOKEN=<token from the previous step>
 ```
-
-**3. Point an MCP client at it.** For Claude Desktop, add to
-`claude_desktop_config.json`:
-
-```json
+* Point an MCP client at `mcp_server/server.py`. For Claude Desktop, add this to `claude_desktop_config.json`:
+```
 {
   "mcpServers": {
     "pantry-to-recipe": {
@@ -137,6 +72,50 @@ PANTRY_API_TOKEN=<token from step 1>
   }
 }
 ```
+* The server exposes `get_pantry_items`, `add_pantry_item`, `get_expiring_items`, `search_recipes`, `get_recipe_details`, `get_saved_recipes`, and `mark_recipe_cooked` as tools, backed by the REST API in `app/api/routes.py`.
 
-The server reads `PANTRY_API_URL` and `PANTRY_API_TOKEN` from the `.env` file
-at startup.
+## Help
+
+* If `pip install` fails on a package, make sure you're using Python 3.11+ and that your virtual environment is activated.
+* If registering/logging in fails with a database error, the tables may be missing. Recreate them with:
+```
+python -c "from app import create_app; create_app()"
+```
+* If the MCP server can't reach the API, confirm the Flask app is running and that `PANTRY_API_URL`/`PANTRY_API_TOKEN` in `.env` are correct.
+* To see all registered routes for debugging:
+```
+python -c "from app import create_app; print(create_app().url_map)"
+```
+
+## Authors
+
+Rachel White
+r_white4@mail.fhsu.edu
+
+## Version History
+
+* 0.1
+    * Initial release: accounts, pantry CRUD, expiration tracking, TheMealDB recipe recommendations, saved/rated/cooked recipes, token-authenticated REST API, and MCP server
+    * See [commit history](https://github.com/rachelr801/finalprojectRachelWhite/commits/main)
+
+## License
+
+No license has been specified for this project.
+
+## Acknowledgments
+
+* [TheMealDB](https://www.themealdb.com/api.php) — free recipe API used for recipe search and details
+* [FastMCP](https://gofastmcp.com) — framework used to build the MCP server
+* [awesome-readme](https://github.com/matiassingers/awesome-readme)
+
+## AI Usage
+
+Claude (Claude Code) was used throughout this project as a coding assistant. It helped:
+
+* Diagnose and fix bugs (import/typo errors, mismatches between model fields and the templates/routes using them, a broken API token bootstrap endpoint, an MCP tool timeout, and a serious bug where the test suite was dropping tables in the real database instead of an isolated in-memory one)
+* Scaffold and build the token-authenticated REST API (`app/api/routes.py`) and the FastMCP server (`mcp_server/server.py`) that exposes it as tools
+* Manually test the app end-to-end in a browser (registration, login, pantry CRUD, recipe recommendations, saved/rated/cooked recipes) and exercise the REST API and MCP tools directly
+* Write and format this README
+
+All AI-assisted changes were reviewed, tested, and run by me before being committed.
+* [PurpleBooth](https://gist.github.com/PurpleBooth/109311bb0361f32d87a2)
