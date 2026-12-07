@@ -4,7 +4,7 @@
 
 import math
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from flask import (
     Blueprint,
@@ -270,3 +270,112 @@ def saved_recipes():
         "saved_recipes.html",
         saved_recipes=saved_recipes
     )
+
+@pantry.route("/saved/delete/<int:saved_id>", methods=["POST"])
+@login_required
+def delete_saved_recipe(saved_id):
+    """Remove a saved recipe from the current user's list."""
+
+    user = get_current_pantry_user()
+
+    saved_recipe = SavedRecipe.query.filter_by(
+        id=saved_id,
+        user_id=user.id
+    ).first_or_404()
+
+    recipe_name = saved_recipe.recipe.name
+
+    db.session.delete(saved_recipe)
+    db.session.commit()
+
+    flash(f"{recipe_name} was removed from your saved recipes.", "success")
+
+    return redirect(url_for("pantry.saved_recipes"))
+
+@pantry.route("/saved/cooked/<int:saved_id>", methods=["POST"])
+@login_required
+def mark_recipe_cooked(saved_id):
+    """Mark a saved recipe as cooked."""
+
+    user = get_current_pantry_user()
+
+    saved_recipe = SavedRecipe.query.filter_by(
+        id=saved_id,
+        user_id=user.id
+    ).first_or_404()
+
+    if saved_recipe.cooked:
+        flash("This recipe is already marked as cooked.", "info")
+    else:
+        saved_recipe.cooked = True
+        saved_recipe.date_cooked = datetime.utcnow()
+
+        db.session.commit()
+
+        flash(
+            f"{saved_recipe.recipe.name} was marked as cooked!",
+            "success"
+        )
+
+    return redirect(url_for("pantry.saved_recipes"))
+
+@pantry.route("/saved/rate/<int:saved_id>", methods=["POST"])
+@login_required
+def rate_saved_recipe(saved_id):
+    """Save a rating for a cooked recipe."""
+
+    user = get_current_pantry_user()
+
+    saved_recipe = SavedRecipe.query.filter_by(
+        id=saved_id,
+        user_id=user.id
+    ).first_or_404()
+
+    # Only allow ratings for recipes marked as cooked
+    if not saved_recipe.cooked:
+        flash("You must mark this recipe as cooked before rating it.", "error")
+        return redirect(url_for("pantry.saved_recipes"))
+
+    try:
+        rating = int(request.form.get("rating", ""))
+
+        if rating < 1 or rating > 5:
+            raise ValueError
+
+    except ValueError:
+        flash("Please select a rating between 1 and 5 stars.", "error")
+        return redirect(url_for("pantry.saved_recipes"))
+
+    saved_recipe.rating = rating
+    db.session.commit()
+
+    flash(
+        f"You rated {saved_recipe.recipe.name} {rating} out of 5 stars!",
+        "success"
+    )
+
+    return redirect(url_for("pantry.saved_recipes"))
+
+
+@pantry.route("/saved/notes/<int:saved_id>", methods=["POST"])
+@login_required
+def save_recipe_notes(saved_id):
+    """Save personal notes for a saved recipe."""
+    user = get_current_pantry_user()
+
+    saved_recipe = SavedRecipe.query.filter_by(
+        id=saved_id,
+        user_id=user.id
+    ).first_or_404()
+
+    saved_recipe.notes = request.form.get("notes", "").strip()
+
+    db.session.commit()
+
+    flash(
+        f"Notes for {saved_recipe.recipe.name} were saved!",
+        "success"
+    )
+
+    return redirect(url_for("pantry.saved_recipes"))
+

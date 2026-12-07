@@ -1,10 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Saved Recipes | Pantry to Recipe</title>
 
     <style>
@@ -51,6 +49,104 @@
             padding: 20px;
             border-radius: 10px;
         }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .remove-btn {
+            background-color: #c0392b;
+            color: white;
+        }
+
+        .remove-btn:hover {
+            background-color: #922b21;
+        }
+
+        .cooked-btn {
+            background-color: #2d6a4f;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .cooked-btn:hover {
+            background-color: #1b4332;
+        }
+
+        .rating-btn {
+            background-color: #457b9d;
+            color: white;
+        }
+
+        .rating-btn:hover {
+            background-color: #1d5d7a;
+        }
+
+        .rating-form {
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .rating-form select {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+        }
+
+        .notes-form {
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .notes-form textarea {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .flash-message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .flash-message.success {
+            background-color: #d8f3dc;
+            color: #1b4332;
+        }
+
+        .flash-message.info {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .flash-message.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .cooked-status {
+            color: #2d6a4f;
+            font-weight: bold;
+        }
+
+        .rating-display {
+            color: #b7791f;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -58,12 +154,21 @@
 <div class="container">
 
     <p>
-        <a href="{{ url_for('pantry.index') }}">
-            &larr; Back to Pantry
-        </a>
+        <a href="{{ url_for('pantry.index') }}">&larr; Back to Pantry</a>
     </p>
 
     <h1>My Saved Recipes</h1>
+
+    <!-- Display flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <p class="flash-message {{ category }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
     {% if saved_recipes %}
 
@@ -95,6 +200,104 @@
                     {{ saved.date_saved.strftime("%B %d, %Y") }}
                 </p>
 
+                <!-- Cooked status, rating, and notes -->
+                {% if saved.cooked %}
+
+                    <p class="cooked-status">Status: Cooked</p>
+
+                    {% if saved.date_cooked %}
+                        <p>
+                            <strong>Date Cooked:</strong>
+                            {{ saved.date_cooked.strftime("%B %d, %Y") }}
+                        </p>
+                    {% endif %}
+
+                    <!-- Display existing rating -->
+                    {% if saved.rating %}
+                        <p class="rating-display">
+                            Your Rating: {{ saved.rating }} / 5 stars
+                        </p>
+                    {% endif %}
+
+                    <!-- Rating form -->
+                    <form
+                        method="POST"
+                        action="{{ url_for('pantry.rate_saved_recipe', saved_id=saved.id) }}"
+                        class="rating-form"
+                    >
+                        <label for="rating-{{ saved.id }}">
+                            Rate this recipe:
+                        </label>
+
+                        <select
+                            name="rating"
+                            id="rating-{{ saved.id }}"
+                            required
+                        >
+                            <option value="">Choose a rating</option>
+
+                            {% for number in range(1, 6) %}
+                                <option
+                                    value="{{ number }}"
+                                    {% if saved.rating == number %}selected{% endif %}
+                                >
+                                    {{ number }} star{% if number != 1 %}s{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <button type="submit" class="rating-btn">
+                            Submit Rating
+                        </button>
+                    </form>
+
+                    <!-- Personal recipe notes form -->
+                    <form
+                        method="POST"
+                        action="{{ url_for('pantry.save_recipe_notes', saved_id=saved.id) }}"
+                        class="notes-form"
+                    >
+                        <label for="notes-{{ saved.id }}">
+                            <strong>My Notes:</strong>
+                        </label>
+
+                        <textarea
+                            name="notes"
+                            id="notes-{{ saved.id }}"
+                            rows="4"
+                            placeholder="What did you think of this recipe? Any changes for next time?"
+                        >{{ saved.notes or "" }}</textarea>
+
+                        <button type="submit" class="rating-btn">
+                            Save Notes
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <!-- Mark recipe as cooked -->
+                    <form
+                        method="POST"
+                        action="{{ url_for('pantry.mark_recipe_cooked', saved_id=saved.id) }}"
+                    >
+                        <button type="submit" class="cooked-btn">
+                            Mark as Cooked
+                        </button>
+                    </form>
+
+                {% endif %}
+
+                <!-- Remove saved recipe -->
+                <form
+                    method="POST"
+                    action="{{ url_for('pantry.delete_saved_recipe', saved_id=saved.id) }}"
+                    onsubmit="return confirm('Are you sure you want to remove this saved recipe?');"
+                >
+                    <button type="submit" class="remove-btn">
+                        Remove Saved Recipe
+                    </button>
+                </form>
+
             </div>
 
         {% endfor %}
@@ -103,6 +306,7 @@
 
         <div class="empty-message">
             <p>You haven't saved any recipes yet.</p>
+
             <p>
                 Visit your
                 <a href="{{ url_for('pantry.recommendations') }}">
